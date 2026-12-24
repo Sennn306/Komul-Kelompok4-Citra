@@ -1,58 +1,70 @@
 project:
-  name: Perancangan dan Evaluasi Pipeline Prapemrosesan Citra Sampah untuk Optimasi Efisiensi Penyimpanan dan Kualitas Visual
-  course: Komputasi Multimedia
-  semester: 5
-  institution: Universitas Pertamina
+  name: "FP Komputasi Multimedia - Kelompok 4"
   seed: 42
-
-dataset:
-  name: TrashNet
+  dataset_name: "TrashNet"
+  classes:
+    - "cardboard"
+    - "glass"
+    - "metal"
+    - "paper"
+    - "plastic"
+    - "trash"
   min_images: 200
-  min_classes: 2
-  raw_dir: data/raw
-  processed_dir: data/processed
-  ids_file: data/data_ids.csv
+  images_per_class: 40
 
-metadata:
-  print_dpi: 300
-  output_table: outputs/tables/metadata_summary.csv
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  data_ids_csv: "data/data_ids.csv"
+  log_file: "logs/pipeline_run.log"
+  tables_dir: "outputs/tables"
+  figures_dir: "outputs/figures"
+  sample_processed_dir: "outputs/sample_processed"
 
 pipeline:
-  target_short_side: 224
-  color_space: RGB
-  normalize_range:
-    - 0.0
-    - 1.0
-  split_ratio:
-    train: 0.7
-    val: 0.15
-    test: 0.15
-  augmentation:
-    train_only: true
+  fix_exif_orientation: true
+  resize_short_side: 224
+  interpolation: "bilinear"
+  color_space: "RGB"
+  train_only_augmentation:
+    enabled: true
     horizontal_flip: true
     rotation_degrees: 15
+  normalization:
+    method: "minmax_0_1"
+  split:
+    train_ratio: 0.7
+    val_ratio: 0.15
+    test_ratio: 0.15
+    stratified: true
+    split_before_augmentation: true
 
 experiments:
-  resize_short_side_px:
+  baseline:
+    short_side: 224
+    jpeg_quality: 95
+    color_levels: 256
+  short_side_levels:
     - 512
     - 224
     - 64
-  jpeg_quality:
+  jpeg_quality_levels:
     - 95
     - 50
     - 10
-  color_quantization_levels:
+  color_levels:
     - 256
     - 64
     - 16
-  metrics:
-    - file_size_bytes
-    - processing_time_ms
-    - psnr
-    - ssim
+  quality_metrics:
+    - "PSNR"
+    - "SSIM"
+  reference_alignment: true
+  artifact_crop_size: 128
 
-outputs:
-  tables_dir: outputs/tables
-  figures_dir: outputs/figures
-  sample_processed_dir: outputs/sample_processed
-  logs_dir: logs
+format_comparison:
+  formats:
+    - "PNG"
+    - "JPEG"
+    - "WEBP"
+  print_dpi: 300
