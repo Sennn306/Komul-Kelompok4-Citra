@@ -1,0 +1,58 @@
+project:
+  name: Perancangan dan Evaluasi Pipeline Prapemrosesan Citra Sampah untuk Optimasi Efisiensi Penyimpanan dan Kualitas Visual
+  course: Komputasi Multimedia
+  semester: 5
+  institution: Universitas Pertamina
+  seed: 42
+
+dataset:
+  name: TrashNet
+  min_images: 200
+  min_classes: 2
+  raw_dir: data/raw
+  processed_dir: data/processed
+  ids_file: data/data_ids.csv
+
+metadata:
+  print_dpi: 300
+  output_table: outputs/tables/metadata_summary.csv
+
+pipeline:
+  target_short_side: 224
+  color_space: RGB
+  normalize_range:
+    - 0.0
+    - 1.0
+  split_ratio:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+  augmentation:
+    train_only: true
+    horizontal_flip: true
+    rotation_degrees: 15
+
+experiments:
+  resize_short_side_px:
+    - 512
+    - 224
+    - 64
+  jpeg_quality:
+    - 95
+    - 50
+    - 10
+  color_quantization_levels:
+    - 256
+    - 64
+    - 16
+  metrics:
+    - file_size_bytes
+    - processing_time_ms
+    - psnr
+    - ssim
+
+outputs:
+  tables_dir: outputs/tables
+  figures_dir: outputs/figures
+  sample_processed_dir: outputs/sample_processed
+  logs_dir: logs
