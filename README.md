@@ -2,6 +2,8 @@
 
 Final Project mata kuliah **Komputasi Multimedia** (Semester 5, Universitas Pertamina) — Kelompok 4.
 
+> **Catatan:** Seluruh kontributor dan AI coding assistant wajib membaca [`AGENTS.md`](AGENTS.md) terlebih dahulu sebelum memodifikasi kode atau konfigurasi proyek.
+
 ## Deskripsi Singkat
 
 Proyek ini merancang dan mengevaluasi pipeline prapemrosesan citra sampah menggunakan dataset publik **TrashNet** (minimal 200 citra dari minimal 2 kelas). Ruang lingkup proyek mencakup:
@@ -43,6 +45,7 @@ TubesKomulCitra4/
 │   ├── pipeline.py
 │   └── visualize_artifacts.py
 ├── .gitignore
+├── AGENTS.md
 ├── README.md
 └── requirements.txt
 ```
