@@ -20,3 +20,17 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 outputs/temp/*
+
+# LaTeX & Biber build artifacts
+*.aux
+*.log
+!logs/pipeline_run.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz

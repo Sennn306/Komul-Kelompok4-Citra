@@ -1,0 +1,37 @@
+\section{Bagian B: Perancangan Pipeline Prapemrosesan Citra}
+
+\subsection{Diagram Alir Pipeline}
+% Sisipkan diagram alir pipeline prapemrosesan 5 tahap dari ../outputs/figures/.
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{../outputs/figures/pipeline_flowchart.png}
+%   \caption{Diagram alir pipeline prapemrosesan citra sampah.}
+%   \label{fig:pipeline_flowchart}
+% \end{figure}
+
+\subsection{Lima Tahap Wajib Prapemrosesan}
+\begin{enumerate}
+  \item \textbf{Pembacaan Citra dan Koreksi Orientasi (EXIF)}: Memastikan orientasi piksel konsisten sebelum pemrosesan.
+  \item \textbf{Sampling dan Resize}: Mengubah sisi pendek citra ke target konfigurasi (misal $224\,\text{px}$ mengacu pada standar input arsitektur modern seperti \textcite{he2016deep}) menggunakan interpolasi bilinear.
+  \item \textbf{Split Train/Val/Test Sebelum Augmentasi}: Pembagian terstratifikasi (70\%/15\%/15\%) berdasarkan citra asli untuk mencegah \textit{data leakage}.
+  \item \textbf{Transformasi Ruang Warna dan Augmentasi Train-Only}: Konversi ruang warna ke RGB serta augmentasi (horizontal flip, rotasi $\pm 15^\circ$) khusus pada himpunan latih.
+  \item \textbf{Normalisasi Nilai Piksel}: Penskalaan intensitas piksel ke rentang $[0, 1]$ (\texttt{minmax\_0\_1}).
+\end{enumerate}
+
+\subsection{Tabel Log Ukuran Data dan Waktu Proses}
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan log eksekusi pipeline dari \texttt{logs/pipeline\_run.log}.}
+  \label{tab:pipeline_log}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Tahap Pipeline & Data Masuk & Data Keluar & Ukuran Data (MB) & Waktu Proses (detik) \\
+    \midrule
+    Tahap 1: EXIF & -- & -- & -- & -- \\
+    Tahap 2: Resize & -- & -- & -- & -- \\
+    Tahap 3: Split & -- & -- & -- & -- \\
+    Tahap 4: Warna \& Augmentasi & -- & -- & -- & -- \\
+    Tahap 5: Normalisasi & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}

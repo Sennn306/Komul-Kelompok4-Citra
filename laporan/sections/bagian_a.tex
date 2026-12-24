@@ -1,0 +1,38 @@
+\section{Bagian A: Analisis Data Citra, Konsep Dasar, dan Format}
+
+\subsection{Masalah dan Batasan}
+% Jelaskan latar belakang permasalahan penyimpanan vs kualitas visual citra sampah serta batasan eksperimen (240 citra dari 6 kelas TrashNet).
+
+\subsection{Sumber dan Lisensi Dataset TrashNet}
+% Uraikan sumber publik TrashNet (Gary Thung & Mindy Yang, MIT License), struktur 6 kelas, dan mekanisme reproduksi melalui data/data_ids.csv.
+
+\subsection{Analisis Metadata Citra}
+% Ringkas hasil src/metadata_analysis.py (resolusi, jumlah kanal, kedalaman bit, ukuran berkas).
+
+\subsection{Konsep Dasar Citra Digital}
+% Bahas sampling, kuantisasi, ruang warna, serta kompresi lossless vs lossy dengan sitasi seperti \textcite{gonzalez2018digital} dan \parencite{li2021fundamentals}.
+
+\subsection{Perbandingan Citra Raster dan Vektor}
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan karakteristik citra raster dan citra vektor.}
+  \label{tab:raster_vs_vektor}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Aspek & Citra Raster & Citra Vektor \\
+    \midrule
+    Representasi & Matriks piksel & Persamaan matematis / primitif geometri \\
+    Skalabilitas & Menurun saat diperbesar & Independen terhadap resolusi \\
+    Kesesuaian & Foto alami (misal TrashNet) & Logo, ikon, diagram teknis \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Perhitungan Teknis}
+% Cantumkan rumus dan hasil perhitungan ukuran mentah (uncompressed), rasio kompresi, bits per pixel (bpp), dan estimasi ukuran cetak pada 300 DPI.
+\begin{equation}
+  \text{Ukuran Mentah (byte)} = W \times H \times C \times \frac{b}{8}
+\end{equation}
+
+\subsection{Perbandingan dan Pemilihan Format}
+% Bandingkan format PNG, JPEG \parencite{wallace1991jpeg}, dan WEBP berdasarkan ukuran berkas dan kualitas visual, lalu tentukan format terpilih.

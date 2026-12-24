@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{csquotes}
+\usepackage[style=apa, backend=biber]{biblatex}
+\usepackage[hidelinks]{hyperref}
+
+\addbibresource{references.bib}
+\graphicspath{{../outputs/figures/}}
+
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+
+\title{\textbf{Perancangan dan Evaluasi Pipeline Prapemrosesan Citra Sampah untuk Optimasi Efisiensi Penyimpanan dan Kualitas Visual}}
+\author{
+  \textbf{Kelompok 4}\\
+  Robby \quad $\cdot$ \quad Sultan \quad $\cdot$ \quad Naufal \quad $\cdot$ \quad Rizqy\\[0.5em]
+  Mata Kuliah Komputasi Multimedia (21307)\\
+  Program Studi S1 Ilmu Komputer, Universitas Pertamina
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+\input{sections/bagian_a}
+\input{sections/bagian_b}
+\input{sections/bagian_c}
+\input{sections/bagian_d}
+
+\newpage
+\printbibliography[title={Daftar Pustaka}]
+
+\newpage
+\input{sections/lampiran}
+
+\end{document}

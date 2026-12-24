@@ -26,6 +26,15 @@ TubesKomulCitra4/
 │   └── data_ids.csv
 ├── docs/
 │   └── catatan_pengerjaan.md
+├── laporan/
+│   ├── main.tex
+│   ├── references.bib
+│   └── sections/
+│       ├── bagian_a.tex
+│       ├── bagian_b.tex
+│       ├── bagian_c.tex
+│       ├── bagian_d.tex
+│       └── lampiran.tex
 ├── logs/
 │   ├── .gitkeep
 │   └── pipeline_run.log
@@ -130,6 +139,23 @@ Seluruh parameter disimpan di `config/config.yaml` dengan `seed: 42`:
    ```
 
    Catatan eksekusi (seed, versi Python dan library, timestamp, jumlah dan ukuran data, serta durasi tiap tahap) akan tersimpan otomatis di `logs/pipeline_run.log`.
+
+## Penyusunan & Kompilasi Laporan (LaTeX + APA 7)
+
+Laporan akhir disusun secara modular di folder `laporan/` dengan standar sitasi **APA 7th edition** (`biblatex` + `biber`):
+
+- **Pengeditan modular**: Edit berkas bagian masing-masing di `laporan/sections/` (`bagian_a.tex`, `bagian_b.tex`, `bagian_c.tex`, `bagian_d.tex`, `lampiran.tex`) yang dipanggil otomatis dari `laporan/main.tex`. Gambar grafik dan artefak diambil relatif dari `../outputs/figures/`.
+- **Menambah sitasi APA 7**: Tambahkan entri BibTeX lengkap ke `laporan/references.bib` (jangan unggah PDF paper ke repo), lalu sitasi di teks dengan `\textcite{key}` atau `\parencite{key}`.
+- **Kompilasi di Overleaf**: Unggah/sinkronkan proyek ke Overleaf, set **Main document** ke `laporan/main.tex`, gunakan compiler **pdfLaTeX** (Overleaf otomatis menjalankan **Biber** untuk `biblatex`).
+- **Kompilasi lokal (TeX Live / MiKTeX atau VS Code LaTeX Workshop)**:
+
+  ```bash
+  cd laporan
+  pdflatex main.tex
+  biber main
+  pdflatex main.tex
+  pdflatex main.tex
+  ```
 
 ## Sumber Dataset & Lisensi (TrashNet)
 

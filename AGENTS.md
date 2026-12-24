@@ -35,6 +35,12 @@ Panduan konteks wajib bagi semua AI coding assistant yang digunakan oleh anggota
   - `Durasi (jam)` (estimasi durasi sesi, tanyakan jika tidak jelas)
   - `Bukti` (nama berkas, commit/PR, atau tangkapan layar)
 - **Auto-logging `LOG_AI.md` (Beriringan dengan `docs/catatan_pengerjaan.md`)**: Aturan auto-logging `LOG_AI.md` dan `docs/catatan_pengerjaan.md` **WAJIB** selalu dijalankan beriringan pada akhir setiap sesi pengerjaan maupun saat berhenti sementara sebelum `git push`/selesai. Catat tanggal, nama anggota, alat/model AI, aktivitas penggunaan AI, berkas terdampak, dan verifikasi manual di `LOG_AI.md`.
+- **Penulisan Laporan (LaTeX & APA 7)**:
+  - Laporan dikerjakan secara modular di `laporan/sections/` sesuai pembagian tugas anggota (jangan mengedit berkas bagian anggota lain tanpa koordinasi).
+  - Format sitasi wajib **APA 7th edition** menggunakan `biblatex` dengan `style=apa` dan `backend=biber`.
+  - Setiap referensi baru wajib ditambahkan dalam format BibTeX lengkap ke `laporan/references.bib` (dilarang mengunggah PDF paper ke repositori) dan dipanggil di teks menggunakan `\textcite{key}` (misal: Menurut Wang et al. (2004)...) atau `\parencite{key}` (misal: ...(Wang et al., 2004)).
+  - Gambar grafik dan bukti artefak wajib diambil dari `../outputs/figures/`.
+  - Tetap patuhi aturan auto-logging `LOG_AI.md` dan `docs/catatan_pengerjaan.md` setiap selesai mengedit berkas `.tex` atau `.bib`.
 
 ## 3. Konvensi Repositori & Kolaborasi
 

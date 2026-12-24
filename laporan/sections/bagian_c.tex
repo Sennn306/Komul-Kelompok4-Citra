@@ -1,0 +1,42 @@
+\section{Bagian C: Eksperimen Parameter, Artefak Visual, dan Analisis Trade-off}
+
+\subsection{Desain Eksperimen 3$\times$3}
+% Jelaskan skema one-factor-at-a-time dari config/config.yaml:
+% baseline (short_side=224 px, JPEG quality=95, color_levels=256),
+% variasi short_side (512, 224, 64 px), JPEG quality (95, 50, 10), dan kuantisasi warna (256, 64, 16 level),
+% serta penyelarasan resolusi referensi sebelum menghitung PSNR dan SSIM \parencite{wang2004image}.
+
+\subsection{Tabel dan Grafik Hasil Eksperimen}
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan hasil eksperimen parameter efisiensi penyimpanan dan kualitas visual.}
+  \label{tab:experiment_results}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Parameter & Level & Ukuran Rata-rata (KB) & Waktu (ms) & PSNR (dB) & SSIM \\
+    \midrule
+    Sisi Pendek (px) & 512 / 224 / 64 & -- & -- & -- & -- \\
+    Kualitas JPEG & 95 / 50 / 10 & -- & -- & -- & -- \\
+    Kuantisasi Warna & 256 / 64 / 16 & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{../outputs/figures/tradeoff_curve.png}
+%   \caption{Kurva trade-off ukuran berkas terhadap PSNR dan SSIM.}
+%   \label{fig:tradeoff_curve}
+% \end{figure}
+
+\subsection{Bukti Artefak Visual}
+% Tampilkan minimal 1 bukti artefak visual (blocking pada JPEG quality 10, banding pada kuantisasi 16 level, atau moire pada downsampling 64 px) menggunakan crop 128x128 px dari ../outputs/figures/.
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{../outputs/figures/artifact_comparison.png}
+%   \caption{Perbandingan potongan citra yang menunjukkan artefak kompresi dan kuantisasi.}
+%   \label{fig:artifact_comparison}
+% \end{figure}
+
+\subsection{Analisis Trade-off}
+% Analisis hubungan antara penghematan ukuran berkas, waktu komputasi, penurunan PSNR/SSIM \parencite{wang2004image}, dan munculnya artefak visual.
