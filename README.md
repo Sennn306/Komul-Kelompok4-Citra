@@ -46,6 +46,7 @@ TubesKomulCitra4/
 │   └── visualize_artifacts.py
 ├── .gitignore
 ├── AGENTS.md
+├── LOG_AI.md
 ├── README.md
 └── requirements.txt
 ```
@@ -138,9 +139,13 @@ Seluruh parameter disimpan di `config/config.yaml` dengan `seed: 42`:
 - **Cakupan Asli**: 6 kelas (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`) dengan sekitar 2.527 citra beresolusi `512 x 384` piksel.
 - **Penggunaan dalam Proyek**: Menggunakan subset minimal 200 citra dari minimal 2 kelas yang indeks serta sumber berkasnya dicatat di `data/data_ids.csv`.
 
+## Dokumentasi Kontribusi & Kolaborasi
+
+Setiap anggota Kelompok 4 (dan AI assistant yang digunakan) wajib memperbarui [`docs/catatan_pengerjaan.md`](docs/catatan_pengerjaan.md) (Lampiran 1) serta [`LOG_AI.md`](LOG_AI.md) secara beriringan, baik saat suatu tugas selesai maupun saat berhenti sementara di tengah jalan. Jika sesi dihentikan sebelum selesai, tandai entri dengan `[PROGRES SEMENTARA]` dan cantumkan posisi terakhir agar mudah dilanjutkan.
+
 ## Pernyataan Penggunaan AI
 
-> Bagian ini wajib dilengkapi oleh anggota Kelompok 4 sebelum pengumpulan akhir. Catatan pengerjaan lengkap tersedia di [`docs/catatan_pengerjaan.md`](docs/catatan_pengerjaan.md).
+> Bagian ini wajib dilengkapi oleh anggota Kelompok 4 sebelum pengumpulan akhir. Catatan pengerjaan lengkap tersedia di [`docs/catatan_pengerjaan.md`](docs/catatan_pengerjaan.md) dan riwayat penggunaan AI di [`LOG_AI.md`](LOG_AI.md).
 
 - **Alat AI yang digunakan**: `[Isi nama alat/model AI, atau tulis "Tidak ada" jika tidak menggunakan]`
 - **Ruang lingkup / tujuan penggunaan**: `[Contoh: inisiasi struktur proyek, bantuan debugging, peninjauan tata bahasa laporan]`

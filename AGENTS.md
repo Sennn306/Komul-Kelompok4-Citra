@@ -26,13 +26,20 @@ Panduan konteks wajib bagi semua AI coding assistant yang digunakan oleh anggota
   - Kuantisasi warna: `256`, `64`, `16` level
   - Sebelum menghitung PSNR/SSIM, kembalikan hasil ke resolusi referensi dan pastikan piksel sejajar.
 - **Bukti Artefak (`src/visualize_artifacts.py`)**: Tampilkan minimal 1 bukti artefak visual (*blocking*, *banding*, atau *moiré*) pada potongan (*crop*) citra.
+- **Auto-logging `docs/catatan_pengerjaan.md` (Lampiran 1)**: Setiap kali seorang anggota selesai mengerjakan suatu tugas **ATAU** menyatakan ingin berhenti/istirahat di tengah jalan (misal `"udah dulu"`, `"lanjut besok"`, `"stop dulu"`, `"capek"`, atau mengakhiri sesi), AI assistant **WAJIB** langsung menambahkan baris baru di `docs/catatan_pengerjaan.md` berisi:
+  - `No` (urut otomatis)
+  - `Tanggal` (format `YYYY-MM-DD`)
+  - `Nama anggota` (tanyakan jika belum disebutkan)
+  - `Pekerjaan yang dilakukan` (jelaskan juga statusnya jika berhenti di tengah jalan, misal `"[PROGRES SEMENTARA] ..."` beserta posisi terakhir agar mudah dilanjutkan)
+  - `Bagian (A/B/C/D/Laporan)`
+  - `Durasi (jam)` (estimasi durasi sesi, tanyakan jika tidak jelas)
+  - `Bukti` (nama berkas, commit/PR, atau tangkapan layar)
+- **Auto-logging `LOG_AI.md` (Beriringan dengan `docs/catatan_pengerjaan.md`)**: Aturan auto-logging `LOG_AI.md` dan `docs/catatan_pengerjaan.md` **WAJIB** selalu dijalankan beriringan pada akhir setiap sesi pengerjaan maupun saat berhenti sementara sebelum `git push`/selesai. Catat tanggal, nama anggota, alat/model AI, aktivitas penggunaan AI, berkas terdampak, dan verifikasi manual di `LOG_AI.md`.
 
 ## 3. Konvensi Repositori & Kolaborasi
 
 - Jangan mengubah struktur folder utama tanpa koordinasi kelompok.
 - Gunakan Python dengan library dan versi yang sudah di-pin di `requirements.txt`.
-- Setiap kali menyelesaikan fitur/tugas, ingatkan pengguna untuk:
-  1. Mencatat progres di `docs/catatan_pengerjaan.md` (Lampiran 1).
-  2. Memperbarui bagian **Pernyataan Penggunaan AI** di `README.md`.
+- Pada akhir setiap sesi pengerjaan atau saat berhenti sementara, jalankan auto-logging ke `docs/catatan_pengerjaan.md` (Lampiran 1) dan `LOG_AI.md` secara beriringan, serta ingatkan pengguna untuk memperbarui bagian **Pernyataan Penggunaan AI** di `README.md`.
 - Gunakan pesan commit yang jelas dengan prefiks konvensional (`feat:`, `fix:`, `docs:`, `chore:`).
 - Jangan menambahkan komentar kode berlebihan yang tidak diminta.

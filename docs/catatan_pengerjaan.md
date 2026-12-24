@@ -5,6 +5,6 @@
 
 | No | Tanggal | Nama anggota | Pekerjaan yang dilakukan | Bagian (A/B/C/D/Laporan) | Durasi (jam) | Bukti (tautan, nama berkas, atau tangkapan layar) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | YYYY-MM-DD | Nama Anggota 1 | [Isi deskripsi pekerjaan] | A | 0.0 | [Tautan commit / berkas / tangkapan layar] |
-| 2 | YYYY-MM-DD | Nama Anggota 2 | [Isi deskripsi pekerjaan] | B | 0.0 | [Tautan commit / berkas / tangkapan layar] |
-| 3 | YYYY-MM-DD | Nama Anggota 3 | [Isi deskripsi pekerjaan] | C | 0.0 | [Tautan commit / berkas / tangkapan layar] |
+| 1 | 2026-12-24 | Robby (Adrenalin Syahrobby) | Inisiasi repositori, struktur folder proyek, template KPI (logging, version pinning, dokumentasi), dan panduan AGENTS.md | Laporan | 0.4 | `commit 591cded, 0fdf264, 8adb6f1`; `README.md`, `AGENTS.md`, `requirements.txt` |
+| 2 | 2026-12-24 | Robby (Adrenalin Syahrobby) | Finalisasi parameter tunggal di `config/config.yaml` serta implementasi unduh & seleksi subset TrashNet reproducible (240 citra, 6 kelas × 40) ke `data/data_ids.csv` | A/B | 0.4 | `commit de5ed39, 5899170`; `config/config.yaml`, `src/download_data.py`, `data/data_ids.csv` |
+| 3 | 2026-12-24 | Robby (Adrenalin Syahrobby) | Pembuatan `LOG_AI.md` dan penambahan aturan auto-logging catatan pengerjaan serta log AI di `AGENTS.md` dan `README.md` | Laporan | 0.2 | `LOG_AI.md`, `AGENTS.md`, `README.md`, `docs/catatan_pengerjaan.md` |
