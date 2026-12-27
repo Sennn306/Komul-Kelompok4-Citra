@@ -1,1 +1,13 @@
 # Pipeline and Experiment Run Log (KPI 4.3)
+2026-12-27 23:56:29 | INFO | experiments | timestamp=2026-12-27T16:56:29.400617+00:00 | seed=42 | python=3.13.14
+2026-12-27 23:56:29 | INFO | experiments | libraries: Pillow=11.0.0, scikit-image=0.25.0, opencv-python=4.10.0.84, numpy=2.1.3, pandas=2.2.3, matplotlib=3.9.2, PyYAML=6.0.2
+2026-12-27 23:58:10 | INFO | experiments | stage=experiment_short_side_512 | input=240 | output=240 | size_bytes=13146971 (12.54 MB) | duration=89.8605s
+2026-12-27 23:59:46 | INFO | experiments | stage=experiment_short_side_224 | input=240 | output=240 | size_bytes=3943504 (3.76 MB) | duration=95.9345s
+2026-12-28 00:01:38 | INFO | experiments | stage=experiment_short_side_64 | input=240 | output=240 | size_bytes=603457 (0.58 MB) | duration=111.7937s
+2026-12-28 00:03:25 | INFO | experiments | stage=experiment_jpeg_quality_95 | input=240 | output=240 | size_bytes=3943504 (3.76 MB) | duration=106.5373s
+2026-12-28 00:05:00 | INFO | experiments | stage=experiment_jpeg_quality_50 | input=240 | output=240 | size_bytes=1167578 (1.11 MB) | duration=94.5392s
+2026-12-28 00:06:37 | INFO | experiments | stage=experiment_jpeg_quality_10 | input=240 | output=240 | size_bytes=607334 (0.58 MB) | duration=97.3162s
+2026-12-28 00:07:57 | INFO | experiments | stage=experiment_color_levels_256 | input=240 | output=240 | size_bytes=3943504 (3.76 MB) | duration=80.2994s
+2026-12-28 00:09:12 | INFO | experiments | stage=experiment_color_levels_64 | input=240 | output=240 | size_bytes=4167900 (3.97 MB) | duration=74.3815s
+2026-12-28 00:10:12 | INFO | experiments | stage=experiment_color_levels_16 | input=240 | output=240 | size_bytes=4680687 (4.46 MB) | duration=59.6972s
+2026-12-28 00:10:12 | INFO | experiments | Saved experiment results to outputs\tables\experiment_results.csv (9 rows).
