@@ -1,13 +1,12 @@
 \section{Bagian B: Perancangan Pipeline Prapemrosesan Citra}
 
 \subsection{Diagram Alir Pipeline}
-% Sisipkan diagram alir pipeline prapemrosesan 5 tahap dari ../outputs/figures/.
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=0.9\textwidth]{../outputs/figures/pipeline_flowchart.png}
-%   \caption{Diagram alir pipeline prapemrosesan citra sampah.}
-%   \label{fig:pipeline_flowchart}
-% \end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../outputs/figures/pipeline_flowchart.png}
+  \caption{Diagram alir pipeline prapemrosesan citra sampah (5 tahap).}
+  \label{fig:pipeline_flowchart}
+\end{figure}
 
 \subsection{Lima Tahap Wajib Prapemrosesan}
 \begin{enumerate}
@@ -27,11 +26,21 @@
     \toprule
     Tahap Pipeline & Data Masuk & Data Keluar & Ukuran Data (MB) & Waktu Proses (detik) \\
     \midrule
-    Tahap 1: EXIF & -- & -- & -- & -- \\
-    Tahap 2: Resize & -- & -- & -- & -- \\
-    Tahap 3: Split & -- & -- & -- & -- \\
-    Tahap 4: Warna \& Augmentasi & -- & -- & -- & -- \\
-    Tahap 5: Normalisasi & -- & -- & -- & -- \\
+    Tahap 1: EXIF & 240 & 240 & 135.00 & 0.75 \\
+    Tahap 2: Resize & 240 & 240 & 45.99 & 0.85 \\
+    Tahap 3: Split & 240 & 240 & 45.99 & 0.01 \\
+    Tahap 4: Warna \& Augmentasi & 240 & 576 & 110.37 & 0.92 \\
+    Tahap 5: Normalisasi & 576 & 576 & 220.75 & 1.42 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Split terstratifikasi menghasilkan 168 citra \texttt{train}, 36 citra \texttt{val}, dan 36 citra \texttt{test}. Augmentasi hanya diterapkan pada himpunan latih sehingga jumlah keluaran akhir menjadi 576 citra ($168 + 336$ hasil augmentasi $+ 36 + 36$).
+
+\subsection{Format Keluaran Setiap Tahap}
+\begin{itemize}
+  \item \textbf{Tahap 1--2}: citra direpresentasikan sebagai objek \texttt{PIL.Image} RGB, didokumentasikan sebagai sampel PNG.
+  \item \textbf{Tahap 3}: pembagian himpunan \texttt{train}/\texttt{val}/\texttt{test} berdasarkan citra asli.
+  \item \textbf{Tahap 4}: larik \texttt{NumPy} \texttt{uint8} RGB; hasil augmentasi latih diberi akhiran \texttt{\_aug\_hflip} dan \texttt{\_aug\_rot}.
+  \item \textbf{Tahap 5}: larik \texttt{NumPy} \texttt{float16} ter-normalisasi ke rentang $[0,1]$, disimpan sebagai berkas \texttt{.npy}.
+\end{itemize}
