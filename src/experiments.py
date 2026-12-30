@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
-from PIL import Image, ImageOps
+from PIL import Image
 from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 from tqdm import tqdm
 
@@ -113,12 +113,12 @@ def _get_resampling(interpolation: str) -> Image.Resampling:
 
 
 def _load_reference_image(image_path: Path, color_space: str = "RGB") -> np.ndarray:
+    pil_img = pipeline_module.load_and_fix_exif(image_path)
     try:
-        pil_img = pipeline_module.load_and_fix_exif(image_path)
-    except NotImplementedError:
-        with Image.open(image_path) as img:
-            pil_img = ImageOps.exif_transpose(img).copy()
-    return np.asarray(pil_img.convert(color_space), dtype=np.uint8)
+        arr = pipeline_module.convert_color_space(pil_img, color_space)
+    finally:
+        pil_img.close()
+    return np.asarray(arr, dtype=np.uint8)
 
 
 def apply_resize(
@@ -127,19 +127,12 @@ def apply_resize(
     interpolation: str = "bilinear",
 ) -> np.ndarray:
     pil_img = Image.fromarray(image)
-    try:
-        resized_pil = pipeline_module.resize_short_side(pil_img, short_side)
-        return np.asarray(resized_pil, dtype=np.uint8)
-    except NotImplementedError:
-        width, height = pil_img.size
-        scale = short_side / min(width, height)
-        new_width = max(1, int(round(width * scale)))
-        new_height = max(1, int(round(height * scale)))
-        resized_pil = pil_img.resize(
-            (new_width, new_height),
-            resample=_get_resampling(interpolation),
-        )
-        return np.asarray(resized_pil, dtype=np.uint8)
+    resized_pil = pipeline_module.resize_short_side(
+        pil_img,
+        short_side,
+        resample=_get_resampling(interpolation),
+    )
+    return np.asarray(resized_pil, dtype=np.uint8)
 
 
 def apply_jpeg_compression(image: np.ndarray, quality: int) -> tuple[np.ndarray, int]:
@@ -257,6 +250,11 @@ def run_experiments(config: dict, logger: logging.Logger | None = None) -> pd.Da
     interpolation = str(pipe_cfg.get("interpolation", "bilinear"))
     color_space = str(pipe_cfg.get("color_space", "RGB"))
     align_reference = bool(exp_cfg.get("reference_alignment", True))
+
+    if logger is not None:
+        logger.info(
+            "pipeline_integration=src.pipeline (load_and_fix_exif, convert_color_space, resize_short_side; no fallback)"
+        )
 
     references = [_load_reference_image(p, color_space=color_space) for p in image_paths]
     rows: list[dict] = []
