@@ -10,7 +10,11 @@
 % Ringkas hasil src/metadata_analysis.py (resolusi, jumlah kanal, kedalaman bit, ukuran berkas).
 
 \subsection{Konsep Dasar Citra Digital}
-% Bahas sampling, kuantisasi, ruang warna, serta kompresi lossless vs lossy dengan sitasi seperti \textcite{gonzalez2018digital} dan \parencite{li2021fundamentals}.
+Citra digital merupakan representasi dua dimensi dari pemandangan dunia nyata yang diskretisasi secara spasial melalui \emph{sampling} dan secara amplitudo melalui kuantisasi \textcite{gonzalez2018digital}. Proses \emph{sampling} spasial menentukan resolusi citra, yaitu jumlah piksel $W \times H$. Penurunan resolusi (\emph{downsampling}) mengurangi jumlah data yang harus disimpan, tetapi apabila laju sampel tidak memenuhi kriteria Nyquist dapat muncul aliasing berupa pola \emph{moir\'e}. Pemilihan metode interpolasi memengaruhi kehalusan transisi antarpiksel: \emph{nearest neighbor} paling sederhana namun menghasilkan tepian tangga, sedangkan \emph{bilinear}, \emph{bicubic}, dan Lanczos menekan aliasing dengan biaya komputasi yang meningkat \parencite{li2021fundamentals}. Pada pipeline ini, sisi pendek citra diseragamkan ke $224\,\text{px}$ menggunakan interpolasi bilinear sesuai \texttt{config/config.yaml}.
+
+Kuantisasi memetakan rentang intensitas kontinu ke sejumlah level diskret yang ditentukan oleh kedalaman bit $b$. Citra 8-bit memiliki $2^8 = 256$ level per kanal; pengurangan menjadi $64$ atau $16$ level menurunkan kebutuhan bit per piksel, namun dapat memicu \emph{banding} (posterisasi) pada area gradasi halus \textcite{gonzalez2018digital}. Dari sisi ruang warna, model RGB menyimpan tiga kanal warna primer, sedangkan JPEG mengubahnya ke ruang YCbCr untuk memisahkan komponen luma (kecerahan) dan kroma (warna), sehingga kompresi dapat dilakukan lebih agresif pada kroma sesuai karakteristik persepsi visual manusia \parencite{wallace1991jpeg}.
+
+Berdasarkan mekanisme penyimpanannya, format citra dibedakan menjadi \emph{lossless} dan \emph{lossy}. PNG menggunakan kompresi \emph{lossless} sehingga piksel hasil dekompresi identik dengan sumbernya, dengan rasio kompresi yang dibatasi oleh redundansi statistik data. JPEG menerapkan Transformasi Kosinus Diskrit (DCT) dan kuantisasi koefisien untuk membuang informasi secara terkendali \parencite{wallace1991jpeg}. Sementara itu, WebP merupakan format yang menyediakan mode \emph{lossy} berbasis pengkodean intra-frame VP8 serta mode \emph{lossless} terpisah, dirancang untuk mengurangi ukuran berkas citra pada web \textcite{zern2024webp}. Ketiga format tersebut dibandingkan secara kuantitatif pada Subseksi~\ref{sec:pemilihan_format}.
 
 \subsection{Perbandingan Citra Raster dan Vektor}
 \begin{table}[H]
@@ -24,15 +28,51 @@
     Representasi & Matriks piksel & Persamaan matematis / primitif geometri \\
     Skalabilitas & Menurun saat diperbesar & Independen terhadap resolusi \\
     Kesesuaian & Foto alami (misal TrashNet) & Logo, ikon, diagram teknis \\
+    Ketajaman detail & Terbatas oleh resolusi piksel & Tetap tajam pada perbesaran \\
+    Ukuran berkas & Bergantung resolusi, kanal, dan kompresi & Bergantung kompleksitas primitif, umumnya kecil \\
+    Editabilitas elemen & Sulit memisahkan objek individual & Setiap primitif dapat diubah secara terpisah \\
     \bottomrule
   \end{tabular}
 \end{table}
+Karena citra TrashNet merupakan foto alami dengan variasi tekstur dan pencahayaan yang kompleks, representasi raster merupakan pilihan yang sesuai; citra vektor lebih efisien untuk grafis berbasis primitif geometri seperti logo atau ikon.
 
 \subsection{Perhitungan Teknis}
-% Cantumkan rumus dan hasil perhitungan ukuran mentah (uncompressed), rasio kompresi, bits per pixel (bpp), dan estimasi ukuran cetak pada 300 DPI.
+Seluruh metrik efisiensi dihitung oleh \texttt{src/metadata_analysis.py} dari 240 citra TrashNet dan dirangkum di \texttt{outputs/tables/metadata_summary.csv}. Misalkan $W$ dan $H$ berturut-turut adalah lebar dan tinggi dalam piksel, $C$ jumlah kanal, $b$ kedalaman bit per kanal, $S$ ukuran berkas terkompresi dalam byte, dan $D$ resolusi cetak dalam DPI. Ukuran data mentah, rasio kompresi, \emph{bits per pixel} (bpp), dan estimasi ukuran cetak dirumuskan sebagai:
 \begin{equation}
   \text{Ukuran Mentah (byte)} = W \times H \times C \times \frac{b}{8}
+  \label{eq:raw_size}
 \end{equation}
+\begin{equation}
+  \text{Rasio Kompresi} = \frac{\text{Ukuran Mentah}}{S}, \qquad
+  \text{bpp} = \frac{8S}{W \times H}
+  \label{eq:compression}
+\end{equation}
+\begin{equation}
+  L_w = \frac{W}{D} \times 2{,}54, \qquad
+  L_h = \frac{H}{D} \times 2{,}54
+  \label{eq:print_size}
+\end{equation}
+dengan $L_w$ dan $L_h$ berturut-turut adalah lebar dan tinggi hasil cetak dalam sentimeter.
+
+Sebagai ilustrasi, citra \texttt{cardboard101.jpg} berukuran $512 \times 384$ piksel dengan mode RGB ($C=3$, $b=8$) dan $S = 14\,289$ byte. Berdasarkan Persamaan~\eqref{eq:raw_size}, ukuran mentahnya adalah $512 \times 384 \times 3 \times 8/8 = 589\,824$ byte, sehingga menghasilkan rasio kompresi $589\,824/14\,289 = 41{,}278\times$ dan $\text{bpp} = 8 \times 14\,289/(512 \times 384) = 0{,}5814$ (Persamaan~\eqref{eq:compression}). Pada $D = 300$ DPI, Persamaan~\eqref{eq:print_size} memberikan ukuran cetak $4{,}3349 \times 3{,}2512$ cm. Secara agregat untuk seluruh 240 citra, nilai rata-ratanya adalah $S = 16\,344{,}43$ byte, ukuran mentah $589\,824$ byte, rasio kompresi $42{,}2644\times$, bpp $0{,}6651$, dan ukuran cetak $4{,}3349 \times 3{,}2512$ cm pada 300 DPI; keseragaman ini berasal dari subset \texttt{dataset-resized.zip} yang beresolusi sama.
 
 \subsection{Perbandingan dan Pemilihan Format}
-% Bandingkan format PNG, JPEG \parencite{wallace1991jpeg}, dan WEBP berdasarkan ukuran berkas dan kualitas visual, lalu tentukan format terpilih.
+\label{sec:pemilihan_format}
+Uji banding dilakukan dengan mengkodekan ulang seluruh 240 citra ke format PNG, JPEG, dan WEBP melalui \texttt{src/metadata_analysis.py}; hasilnya disimpan di \texttt{outputs/tables/format_comparison.csv}. Kualitas JPEG ditetapkan sebesar $95$ mengikuti baseline di \texttt{config/config.yaml}, sedangkan PNG dan WEBP menggunakan pengaturan bawaan Pillow. Metrik PSNR dan SSIM dihitung terhadap piksel citra asli pada resolusi yang sama sehingga perbandingan kualitas sejajar.
+\begin{table}[H]
+  \centering
+  \caption{Rata-rata ukuran berkas, efisiensi penyimpanan, waktu enkode, dan kualitas visual untuk 240 citra TrashNet.}
+  \label{tab:format_comparison}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Format & Ukuran (B) & Rasio Kompresi & bpp & Waktu (ms) & PSNR (dB) & SSIM \\
+    \midrule
+    PNG & 123619.9 & 5.805 & 5.030 & 61.76 & $\infty$ & 1.000 \\
+    JPEG ($q=95$) & 29507.9 & 24.016 & 1.201 & 1.33 & 55.712 & 0.999 \\
+    WEBP & 10409.7 & 80.238 & 0.424 & 62.27 & 41.604 & 0.978 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+PNG bersifat \emph{lossless} sehingga mempertahankan piksel identik dengan sumbernya ($\mathrm{MSE} = 0$, sehingga $\text{PSNR} = \infty$ dan $\text{SSIM} = 1{,}000$), namun ukurannya sekitar $11{,}9\times$ lebih besar daripada WEBP dan memerlukan waktu enkode paling lama. JPEG \parencite{wallace1991jpeg} pada $q=95$ menghasilkan PSNR tertinggi di antara format \emph{lossy} sekaligus waktu enkode tercepat ($1{,}33$ ms), tetapi ukurannya sekitar $2{,}8\times$ WEBP. WEBP \parencite{zern2024webp} memberikan penghematan terbesar ($80{,}238\times$ terhadap data mentah dengan bpp $0{,}424$) dengan degradasi visual yang masih tergolong sangat baik (PSNR $41{,}604$ dB dan SSIM $0{,}978$).
+
+Dengan mempertimbangkan \textit{trade-off} antara efisiensi penyimpanan dan kualitas visual, \textbf{WEBP dipilih sebagai format utama} untuk menyimpan citra sampah yang telah dipraproses. JPEG ($q=95$) dapat menjadi alternatif apabila prioritas utama adalah kecepatan enkode, sedangkan PNG hanya digunakan jika ketepatan piksel mutlak (\emph{lossless}) diperlukan. Pemilihan ini sejalan dengan tujuan perancangan WebP sebagai format yang menekan ukuran berkas tanpa penurunan kualitas visual yang mencolok \parencite{zern2024webp}.
