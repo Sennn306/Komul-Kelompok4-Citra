@@ -1,1 +1,6 @@
 # Pipeline and Experiment Run Log (KPI 4.3)
+2026-12-31 17:23:45 | INFO | metadata_analysis | timestamp=2026-12-31T10:23:45.667437+00:00 | seed=42 | python=3.12.10
+2026-12-31 17:23:45 | INFO | metadata_analysis | libraries: Pillow=11.0.0, scikit-image=0.25.0, opencv-python=4.10.0.84, numpy=2.1.3, pandas=2.2.3, matplotlib=3.9.2, PyYAML=6.0.2
+2026-12-31 17:23:45 | INFO | metadata_analysis | config: formats=['PNG', 'JPEG', 'WEBP'] | jpeg_quality=95 | print_dpi=300
+2026-12-31 17:23:45 | INFO | metadata_analysis | stage=metadata_analysis | input=240 | output=240 | size_bytes=3922663 (3.74 MB) | duration=0.2459s
+2026-12-31 17:26:21 | INFO | metadata_analysis | stage=format_comparison | input=240 | output=720 | size_bytes=39248998 (37.43 MB) | duration=155.4679s
