@@ -79,6 +79,8 @@ Seluruh parameter disimpan di `config/config.yaml` dengan `seed: 42`:
    cd Komul-Kelompok4-Citra
    ```
 
+   > **Prasyarat Python**: Gunakan **Python 3.12** (mis. `3.12.x`). Versi library yang di-pin di `requirements.txt` hanya menyediakan wheel hingga Python 3.12; Python 3.13/3.14 akan gagal saat instalasi dependensi.
+
 2. **Buat dan aktifkan virtual environment**
 
    Windows (PowerShell):
