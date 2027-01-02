@@ -1,42 +1,79 @@
 \section{Bagian C: Eksperimen Parameter, Artefak Visual, dan Analisis Trade-off}
 
 \subsection{Desain Eksperimen 3$\times$3}
-% Jelaskan skema one-factor-at-a-time dari config/config.yaml:
-% baseline (short_side=224 px, JPEG quality=95, color_levels=256),
-% variasi short_side (512, 224, 64 px), JPEG quality (95, 50, 10), dan kuantisasi warna (256, 64, 16 level),
-% serta penyelarasan resolusi referensi sebelum menghitung PSNR dan SSIM \parencite{wang2004image}.
+Evaluasi \textit{trade-off} antara efisiensi penyimpanan dan kualitas visual dirancang menggunakan skema \emph{one-factor-at-a-time} (OFAT) pada keseluruhan $240$ citra subset TrashNet ($6$ kelas $\times$ $40$ citra per kelas) \parencite{yang2016classification} dengan benih acak tetap (\texttt{seed=42}) sebagaimana ditetapkan secara terpusat di \texttt{config/config.yaml}. Seluruh tahapan eksperimen diimplementasikan pada \texttt{src/experiments.py} dengan memanggil langsung tiga fungsi utama dari \texttt{src/pipeline.py}, yakni \texttt{load\_and\_fix\_exif}, \texttt{convert\_color\_space}, dan \texttt{resize\_short\_side} (dengan parameter \texttt{resample} mengikuti \texttt{pipeline.interpolation} dari konfigurasi), tanpa jalur \emph{fallback} sehingga prapemrosesan eksperimen selaras penuh dengan pipeline Bagian B.
+
+Konfigurasi \emph{baseline} ditetapkan pada sisi pendek $224\,\text{px}$ (mengacu pada standar dimensi masukan arsitektur jaringan saraf konvolusional modern seperti \textcite{he2016deep} serta target Bagian B), kualitas kompresi JPEG $q=95$, dan kedalaman kuantisasi warna $256$ level ($8$-bit per kanal RGB) dengan interpolasi bilinear. Dalam skema OFAT, hanya satu parameter yang divariasikan pada tiga level uji sementara dua parameter lainnya dipertahankan pada nilai \emph{baseline}, menghasilkan sembilan skenario percobaan:
+\begin{enumerate}
+  \item \textbf{Resolusi sisi pendek (\texttt{short\_side})}: $512\,\text{px}$, $224\,\text{px}$ (\emph{baseline}), dan $64\,\text{px}$ dengan $q=95$ dan $256$ level warna.
+  \item \textbf{Kualitas kompresi JPEG (\texttt{jpeg\_quality})}: $q=95$ (\emph{baseline}), $q=50$, dan $q=10$ dengan sisi pendek $224\,\text{px}$ dan $256$ level warna.
+  \item \textbf{Kuantisasi warna (\texttt{color\_levels})}: $256$ level (\emph{baseline}), $64$ level, dan $16$ level per kanal dengan sisi pendek $224\,\text{px}$ dan $q=95$.
+\end{enumerate}
+
+Untuk setiap citra pada setiap skenario, urutan transformasi terdiri atas pengubahan ukuran sisi pendek, kuantisasi warna seragam, dan penyandian JPEG ke penyangga memori \texttt{io.BytesIO} agar ukuran \emph{bitstream} JPEG nyata (dalam byte) terukur langsung tanpa bergantung pada \emph{overhead} sistem berkas. Pengukuran waktu dipisahkan secara tegas antara waktu prapemrosesan murni per citra (\texttt{avg\_time\_ms}, mencakup \emph{resize}, kuantisasi, dan enkode--dekode JPEG) dan durasi total \emph{benchmark} per tahap (\texttt{total\_time\_sec}, yang turut mencakup penyelarasan resolusi serta komputasi metrik kualitas pada seluruh $240$ citra).
+
+Sebelum menghitung metrik \emph{Peak Signal-to-Noise Ratio} (PSNR) dan \emph{Structural Similarity Index} (SSIM) \parencite{wang2004image}, citra hasil kompresi diselaraskan kembali (\emph{reference alignment}) ke grid piksel referensi EXIF-terkoreksi berukuran $512 \times 384\,\text{px}$ menggunakan interpolasi bilinear dengan rentang data $255$ (\texttt{scikit-image}). Sebagaimana telah diklarifikasi pada akhir Subseksi~\ref{sec:pemilihan_format}, hal ini menjelaskan perbedaan ruang lingkup angka terhadap Tabel~\ref{tab:format_comparison}: uji format pada Bagian A mengukur murni efek penyandian pada resolusi asli $512 \times 384\,\text{px}$ tanpa \emph{resampling}, sedangkan eksperimen Bagian C secara sengaja menangkap efek gabungan dari \emph{resampling} spasial, kuantisasi warna, dan kompresi JPEG terhadap citra referensi asli.
 
 \subsection{Tabel dan Grafik Hasil Eksperimen}
+Seluruh hasil pengukuran kuantitatif dari \texttt{outputs/tables/experiment\_results.csv} untuk sembilan skenario OFAT pada $240$ citra disajikan pada Tabel~\ref{tab:experiment_results}, sedangkan pola hubungan antara ukuran berkas rata-rata, PSNR, dan SSIM divisualisasikan pada Gambar~\ref{fig:tradeoff_curve}.
+
 \begin{table}[H]
   \centering
-  \caption{Ringkasan hasil eksperimen parameter efisiensi penyimpanan dan kualitas visual.}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Ringkasan hasil eksperimen 3$\times$3 OFAT pada 240 citra TrashNet (\texttt{outputs/tables/experiment\_results.csv}). Tanda * menandakan konfigurasi \emph{baseline} ($s=224\,\text{px}$, $q=95$, $256$ level).}
   \label{tab:experiment_results}
-  \begin{tabular}{@{}llrrrr@{}}
+  \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
-    Parameter & Level & Ukuran Rata-rata (KB) & Waktu (ms) & PSNR (dB) & SSIM \\
+    Parameter & Level & Total (MB) & Rata-rata (KB) & Waktu (ms) & PSNR $\pm$ SD (dB) & SSIM $\pm$ SD \\
     \midrule
-    Sisi Pendek (px) & 512 / 224 / 64 & -- & -- & -- & -- \\
-    Kualitas JPEG & 95 / 50 / 10 & -- & -- & -- & -- \\
-    Kuantisasi Warna & 256 / 64 / 16 & -- & -- & -- & -- \\
+    Sisi Pendek (px) & 512 & 12.54 & 53.50 & 87.97 & 42.11 $\pm$ 5.10 & 0.9889 $\pm$ 0.0069 \\
+    Sisi Pendek (px) & 224* & 3.76 & 16.05 & 74.99 & 36.21 $\pm$ 5.07 & 0.9588 $\pm$ 0.0263 \\
+    Sisi Pendek (px) & 64 & 0.58 & 2.46 & 171.99 & 28.89 $\pm$ 4.80 & 0.8466 $\pm$ 0.0973 \\
+    \midrule
+    Kualitas JPEG & 95* & 3.76 & 16.05 & 117.89 & 36.21 $\pm$ 5.07 & 0.9588 $\pm$ 0.0263 \\
+    Kualitas JPEG & 50 & 1.11 & 4.75 & 141.86 & 33.74 $\pm$ 4.18 & 0.9272 $\pm$ 0.0402 \\
+    Kualitas JPEG & 10 & 0.58 & 2.47 & 126.83 & 29.04 $\pm$ 2.73 & 0.8585 $\pm$ 0.0634 \\
+    \midrule
+    Kuantisasi Warna (lvl) & 256* & 3.76 & 16.05 & 269.48 & 36.21 $\pm$ 5.07 & 0.9588 $\pm$ 0.0263 \\
+    Kuantisasi Warna (lvl) & 64 & 3.97 & 16.96 & 210.97 & 35.75 $\pm$ 4.57 & 0.9548 $\pm$ 0.0256 \\
+    Kuantisasi Warna (lvl) & 16 & 4.46 & 19.05 & 161.15 & 32.45 $\pm$ 2.52 & 0.9223 $\pm$ 0.0257 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=0.9\textwidth]{../outputs/figures/tradeoff_curve.png}
-%   \caption{Kurva trade-off ukuran berkas terhadap PSNR dan SSIM.}
-%   \label{fig:tradeoff_curve}
-% \end{figure}
+Konsistensi nilai \emph{baseline} di ketiga grup percobaan (total $3{,}7608\,\text{MB}$, rata-rata $16{,}05\,\text{KB}$, PSNR $36{,}21 \pm 5{,}07\,\text{dB}$, dan SSIM $0{,}9588 \pm 0{,}0263$) memverifikasi reproduksibilitas dan determinisme pipeline eksperimen. Sementara itu, perbedaan \texttt{avg\_time\_ms} antar-grup \emph{baseline} ($74{,}99$--$269{,}48\,\text{ms}$) mencerminkan variasi beban prosesor lokal selama eksekusi berurutan, bukan perubahan kompleksitas algoritma.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/tradeoff_curve.png}
+  \caption{Kurva \emph{trade-off} ukuran berkas rata-rata (KB) terhadap PSNR rata-rata (sumbu kiri, biru) dan SSIM rata-rata (sumbu kanan, merah) pada ketiga parameter eksperimen 3$\times$3 OFAT.}
+  \label{fig:tradeoff_curve}
+\end{figure}
 
 \subsection{Bukti Artefak Visual}
-% Tampilkan minimal 1 bukti artefak visual (blocking pada JPEG quality 10, banding pada kuantisasi 16 level, atau moire pada downsampling 64 px) menggunakan crop 128x128 px dari ../outputs/figures/.
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=0.9\textwidth]{../outputs/figures/artifact_comparison.png}
-%   \caption{Perbandingan potongan citra yang menunjukkan artefak kompresi dan kuantisasi.}
-%   \label{fig:artifact_comparison}
-% \end{figure}
+Untuk menghubungkan penurunan metrik objektif dengan degradasi perseptual nyata, Gambar~\ref{fig:artifact_comparison} menyajikan perbandingan citra penuh beserta perbesaran potongan (\emph{crop}) berukuran $128 \times 128\,\text{px}$ pada koordinat $(x=288, y=48)$ dari sampel representatif \texttt{glass/glass384.jpg} (ukuran asli $512 \times 384\,\text{px}$, $13{,}13\,\text{KB}$). Area \emph{crop} tersebut dipilih secara deterministik oleh \texttt{src/visualize\_artifacts.py} karena memuat kombinasi detail berfrekuensi tinggi (garis \emph{barcode} dan tepi botol kaca) sekaligus area latar dengan gradasi pencahayaan halus, sehingga ketiga jenis artefak multimedia tampak kontras pada resolusi referensi yang sejajar:
+\begin{enumerate}
+  \item \textbf{\emph{Blocking} pada JPEG $q=10$} ($s=224\,\text{px}$, $q=10$, $256$ level): ukuran berkas menyusut drastis menjadi $2{,}39\,\text{KB}$, tetapi PSNR turun ke $28{,}67\,\text{dB}$ dan SSIM ke $0{,}8815$. Kuantisasi agresif pada blok Transformasi Kosinus Diskrit (DCT) $8 \times 8$ menghapus sebagian besar koefisien frekuensi tinggi sehingga batas antarblok terlihat nyata sebagai pola kotak-kotak (\emph{blocking}) baik pada badan botol kaca maupun gradasi latar abu-abu \parencite{wallace1991jpeg}.
+  \item \textbf{\emph{Color Banding} pada kuantisasi $16$ level} ($s=224\,\text{px}$, $q=95$, $16$ level): ukuran berkas justru meningkat menjadi $16{,}55\,\text{KB}$ dengan PSNR $31{,}51\,\text{dB}$ dan SSIM $0{,}9224$. Pengurangan resolusi amplitudo dari $256$ menjadi $16$ level per kanal menimbulkan kontur palsu (\emph{false contouring}) berupa pita-pita warna bertingkat yang tegas pada gradasi halus di atas botol \parencite{gonzalez2018digital}.
+  \item \textbf{\emph{Blurring} dan \emph{Aliasing} pada \emph{downsampling} $64\,\text{px}$} ($s=64\,\text{px}$, $q=95$, $256$ level): ukuran berkas turun ke $2{,}46\,\text{KB}$, tetapi menghasilkan PSNR terendah sebesar $26{,}51\,\text{dB}$ (SSIM $0{,}8884$). Penurunan laju \emph{sampling} spasial secara ekstrem melampaui batas Nyquist untuk tekstur halus sehingga pola garis \emph{barcode} pada label botol lebur menjadi kabur (\emph{blurring}) disertai distorsi tepi akibat \emph{aliasing} \parencite{li2021fundamentals}.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/artifact_comparison.png}
+  \caption{Perbandingan bukti artefak visual pada sampel \texttt{glass/glass384.jpg} (baris atas: citra penuh dengan ROI merah $128 \times 128\,\text{px}$; baris bawah: \emph{zoom crop} sejajar resolusi referensi untuk kondisi Referensi Asli, \emph{Blocking}, \emph{Color Banding}, dan \emph{Blurring/Aliasing}).}
+  \label{fig:artifact_comparison}
+\end{figure}
 
 \subsection{Analisis Trade-off}
-% Analisis hubungan antara penghematan ukuran berkas, waktu komputasi, penurunan PSNR/SSIM \parencite{wang2004image}, dan munculnya artefak visual.
+Berdasarkan Tabel~\ref{tab:experiment_results}, Gambar~\ref{fig:tradeoff_curve}, dan bukti visual pada Gambar~\ref{fig:artifact_comparison}, setiap parameter memperlihatkan karakteristik \emph{trade-off} penyimpanan terhadap kualitas visual yang berbeda secara mendasar:
+
+\paragraph{Pengaruh Resolusi Sisi Pendek (\texttt{short\_side}).}
+Pada level $512\,\text{px}$, karena citra asli TrashNet beresolusi $512 \times 384\,\text{px}$ (sisi pendek $384\,\text{px}$), penetapan target $512\,\text{px}$ sejatinya melakukan \emph{upsampling} menjadi $683 \times 512\,\text{px}$. Konsekuensinya, ruang penyimpanan membengkak hingga $12{,}54\,\text{MB}$ ($53{,}50\,\text{KB}$/citra) tanpa menambah informasi visual asli meskipun PSNR mencapai $42{,}11\,\text{dB}$ dan SSIM $0{,}9889$. Penurunan ke $224\,\text{px}$ (\emph{baseline}) menghemat $70{,}0\%$ ruang penyimpanan (dari $12{,}54\,\text{MB}$ menjadi $3{,}76\,\text{MB}$ atau $16{,}05\,\text{KB}$/citra) dengan kualitas perseptual yang tetap sangat baik (PSNR $36{,}21\,\text{dB}$, SSIM $0{,}9588$). Sebaliknya, \emph{downsampling} ekstrem ke $64\,\text{px}$ memangkas ukuran hingga $0{,}58\,\text{MB}$ ($2{,}46\,\text{KB}$/citra), namun kualitas jatuh di bawah ambang $30\,\text{dB}$ (PSNR $28{,}89\,\text{dB}$, SSIM $0{,}8466 \pm 0{,}0973$) disertai hilangnya detail objek secara permanen seperti terlihat pada Gambar~\ref{fig:artifact_comparison}.
+
+\paragraph{Pengaruh Kualitas Kompresi JPEG (\texttt{jpeg\_quality}).}
+Variasi kualitas JPEG menunjukkan kurva efisiensi paling menguntungkan pada level menengah. Penurunan dari $q=95$ ke $q=50$ merupakan \emph{sweet spot} kompresi JPEG: ukuran total berkas turun $70{,}4\%$ dari $3{,}76\,\text{MB}$ ($16{,}05\,\text{KB}$/citra) menjadi hanya $1{,}11\,\text{MB}$ ($4{,}75\,\text{KB}$/citra), sementara PSNR hanya berkurang $2{,}47\,\text{dB}$ (dari $36{,}21\,\text{dB}$ ke $33{,}74\,\text{dB}$) dan SSIM tetap tinggi di $0{,}9272$ \parencite{wang2004image}. Penurunan lebih lanjut ke $q=10$ hanya menambah sedikit penghematan absolut ($0{,}53\,\text{MB}$, menjadi $0{,}58\,\text{MB}$), tetapi memicu anjloknya PSNR sebesar $4{,}70\,\text{dB}$ (ke $29{,}04\,\text{dB}$) dan SSIM ke $0{,}8585$ akibat artefak \emph{blocking} DCT yang parah \parencite{wallace1991jpeg}.
+
+\paragraph{Pengaruh Kuantisasi Warna (\texttt{color\_levels}).}
+Berbeda dari intuisi umum, penurunan level kuantisasi warna sebelum penyandian JPEG justru menghasilkan \emph{trade-off} negatif (merugikan di kedua sisi). Ketika kedalaman warna diturunkan dari $256$ ke $64$ dan $16$ level, ukuran total berkas JPEG ($q=95$) justru \emph{meningkat} dari $3{,}76\,\text{MB}$ ($16{,}05\,\text{KB}$/citra) menjadi $3{,}97\,\text{MB}$ ($+5{,}7\%$) dan $4{,}46\,\text{MB}$ ($+18{,}7\%$, $19{,}05\,\text{KB}$/citra), sementara kualitas visual menurun signifikan dari PSNR $36{,}21\,\text{dB}$ (SSIM $0{,}9588$) menjadi $32{,}45\,\text{dB}$ (SSIM $0{,}9223$). Secara ilmiah, fenomena ini terjadi karena kuantisasi seragam memecah gradasi halus menjadi batas tangga tajam (\emph{false contouring}) \parencite{gonzalez2018digital}; dalam domain frekuensi, diskontinuitas tangga tajam tersebut membangkitkan energi koefisien frekuensi tinggi (AC) yang jauh lebih besar pada blok DCT $8 \times 8$ \parencite{wallace1991jpeg,li2021fundamentals}. Pada pengaturan kualitas tinggi ($q=95$), tabel kuantisasi JPEG berusaha mempertahankan koefisien AC tambahan tersebut sehingga pengkodean entropi membutuhkan lebih banyak bit daripada citra $256$-level yang halus. Oleh karena itu, pra-kuantisasi warna di bawah $8$-bit per kanal tidak direkomendasikan sebelum kompresi berbasis DCT.
